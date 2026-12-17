@@ -1,0 +1,381 @@
+{
+  "elves": {
+    "source": "raw_elves.csv",
+    "primary_key": "elf_id",
+    "rows": 29,
+    "sha256_prefix": "9d48aba173ac12ca",
+    "columns": [
+      {
+        "name": "elf_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "elf_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "home_work_center_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "home_work_center_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "skills",
+        "type": "array<string>",
+        "nullable": false
+      },
+      {
+        "name": "primary_shift",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "alternate_shift",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "days_off",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "max_shifts_per_day",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "is_active",
+        "type": "int64",
+        "nullable": false
+      }
+    ]
+  },
+  "work_centers": {
+    "source": "raw_work_centers.csv",
+    "primary_key": "work_center_id",
+    "rows": 7,
+    "sha256_prefix": "ed705df3f078d849",
+    "columns": [
+      {
+        "name": "work_center_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "work_center_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "required_skill",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "min_skill_level",
+        "type": "int64",
+        "nullable": false
+      }
+    ]
+  },
+  "shifts": {
+    "source": "raw_shifts.csv",
+    "primary_key": "shift_name",
+    "rows": 3,
+    "sha256_prefix": "f7ab2cb9786bb087",
+    "columns": [
+      {
+        "name": "shift_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "start_time",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "end_time",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "sort_order",
+        "type": "int64",
+        "nullable": false
+      }
+    ]
+  },
+  "required_positions": {
+    "source": "raw_required_positions.csv",
+    "primary_key": "position_id",
+    "rows": 126,
+    "sha256_prefix": "286062d4df971720",
+    "columns": [
+      {
+        "name": "position_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "work_center_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "shift_date",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "shift_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "position_no",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "required_skill",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "min_skill_level",
+        "type": "int64",
+        "nullable": false
+      }
+    ]
+  },
+  "elf_allocations": {
+    "source": "raw_elf_allocations.csv",
+    "primary_key": "allocation_id",
+    "rows": 126,
+    "sha256_prefix": "2231cbe1ec155c5a",
+    "columns": [
+      {
+        "name": "allocation_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "allocation_label",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "elf_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "production_date",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "position_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "start_time",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "end_time",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "baseline_position",
+        "type": "int64",
+        "nullable": false
+      }
+    ]
+  },
+  "staffing_issues": {
+    "source": "raw_staffing_issues.csv",
+    "primary_key": "issue_id",
+    "rows": 3,
+    "sha256_prefix": "596561ae7e50294d",
+    "columns": [
+      {
+        "name": "issue_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "position_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "allocation_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "reported_elf_id",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "absence_start",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "absence_end",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "opened_on",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "recommendation_outcome",
+        "type": "string",
+        "nullable": false
+      }
+    ]
+  },
+  "scheduling_recommendations": {
+    "source": "raw_scheduling_recommendations.csv",
+    "primary_key": "recommendation_id",
+    "rows": 0,
+    "sha256_prefix": "06c4b20e11016a77",
+    "columns": [
+      {
+        "name": "recommendation_id",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "issue_id",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "rank",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "elf_id",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "score",
+        "type": "double",
+        "nullable": true
+      },
+      {
+        "name": "rationale",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "skill_check",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "skill_detail",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "availability_check",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "availability_detail",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "shift_limit_check",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "shift_limit_detail",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "ranker",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "nullable": true
+      }
+    ]
+  },
+  "seed_manifests": {
+    "source": "seed_manifests.csv",
+    "primary_key": "file_name",
+    "rows": 7,
+    "sha256_prefix": "8ef4054569c76fd2",
+    "columns": [
+      {
+        "name": "file_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "row_count",
+        "type": "int64",
+        "nullable": false
+      },
+      {
+        "name": "primary_key",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "sha256_prefix",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "seed_date",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "nullable": false
+      }
+    ]
+  }
+}

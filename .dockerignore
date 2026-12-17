@@ -1,0 +1,13 @@
+.git
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.sqlite
+**/*.sqlite-journal
+data/raw
+data/clean/_schema.json.bak
+docs
+scripts
+backend/tests
+.env
+*.zip

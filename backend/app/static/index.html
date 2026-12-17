@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staffing Console · Santa's Workshop</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --ink: #1d2b24; --muted: #66726b; --line: #e3ddd2;
+    --pine: #1f4d3a; --pine-d: #163a2b; --pine-l: #e6f0ea;
+    --red: #a8232b; --red-l: #fbeaea; --amber: #9a6208; --amber-l: #fdf3dc; --ok: #1d7a4b; --ok-l: #e3f4ea;
+    --blue-l: #e8eef8; --blue: #2f4f8f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--pine); color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 18px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .1px; }
+  header .sub { opacity: .75; font-size: 12.5px; }
+  header .sp { flex: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .chip.ai { background: rgba(255,255,255,.16); color: #fff; }
+  .chip.green { background: var(--ok-l); color: var(--ok); } .chip.red { background: var(--red-l); color: var(--red); }
+  .chip.amber { background: var(--amber-l); color: var(--amber); } .chip.gray { background: #eceae4; color: var(--muted); }
+  .chip.blue { background: var(--blue-l); color: var(--blue); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 14px; font-weight: 600; }
+  button:hover { border-color: #c9c1b2; background: #fbfaf7; }
+  button.primary { background: var(--pine); color: #fff; border-color: var(--pine); } button.primary:hover { background: var(--pine-d); }
+  button.danger { color: var(--red); } button.ghost { border-color: transparent; background: transparent; color: var(--muted); font-weight: 500; }
+  button.ghost:hover { color: var(--ink); background: rgba(0,0,0,.04); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  header button { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
+  header button.cta { background: #fff; color: var(--pine); border-color: #fff; }
+  nav { display: flex; gap: 4px; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
+  nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 13px 16px; color: var(--muted); }
+  nav button.on { color: var(--pine); border-bottom-color: var(--pine); }
+  nav .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 6px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 80px; }
+  h2 { font-size: 15px; margin: 26px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 650; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+  .card.stale { border-color: #e2b350; box-shadow: 0 0 0 3px var(--amber-l); }
+  .card.none { border-color: #e0a6a8; }
+  .card-h { padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .card-h .t { font-weight: 650; font-size: 15.5px; } .card-h .s { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .card-h .sp { flex: 1; }
+  .card-b { padding: 16px 18px; }
+  .banner { padding: 10px 14px; border-radius: 9px; margin-bottom: 14px; font-size: 13.5px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .banner .sp { flex: 1; min-width: 200px; }
+  .banner.amber { background: var(--amber-l); color: #6b4505; } .banner.red { background: var(--red-l); color: #7d1a20; }
+  .banner.blue { background: var(--blue-l); color: #243e73; } .banner.green { background: var(--ok-l); color: #14593a; }
+  .summary { margin: 0 0 14px; color: #33413a; }
+  .opts { display: grid; gap: 12px; }
+  .opt { border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; background: #fffefb; }
+  .opt.top { border-color: #9cc5ae; background: #f6fbf8; }
+  .opt.rejected { opacity: .55; }
+  .card.stale .opt { opacity: .6; }
+  .opt-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .opt-h .name { font-size: 16px; font-weight: 700; } .opt-h .sp { flex: 1; }
+  .why { margin: 8px 0 10px; color: #26332c; }
+  .move { background: #f1efe9; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .move b { font-weight: 650; } .arrow { color: var(--muted); }
+  .proof { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; }
+  .proof .ph { font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 650; margin-bottom: 6px; }
+  .rule { display: grid; grid-template-columns: 22px 130px 1fr; gap: 4px 8px; padding: 3px 0; font-size: 13px; align-items: baseline; }
+  .rule .ico { font-weight: 800; } .rule.ok .ico { color: var(--ok); } .rule.bad .ico { color: var(--red); }
+  .rule .rn { font-weight: 650; } .rule .sub { color: var(--muted); }
+  .rule .det { display: grid; gap: 2px; }
+  .acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; }
+  details table { margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 7px 10px; border-bottom: 1px solid var(--line); background: #faf8f4; font-weight: 650; }
+  td { padding: 7px 10px; border-bottom: 1px solid #efeae0; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .excl { margin-top: 12px; } .excl li { margin: 3px 0; } .excl ul { margin: 6px 0 0; padding-left: 18px; color: #3d4a43; }
+  .excl .nm { font-weight: 650; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #eef2ee; font-size: 12px; margin: 1px 3px 1px 0; }
+  .pill b { color: var(--pine); }
+  .muted { color: var(--muted); }
+  .empty { padding: 36px; text-align: center; color: var(--muted); }
+  /* schedule */
+  .sched { overflow-x: auto; } .sched table { min-width: 960px; }
+  .sched th.d { text-align: center; } .sched th.past, .sched td.past { color: #9a9a92; }
+  .sched td { padding: 5px 6px; text-align: center; border-right: 1px solid #f1ede4; }
+  .sched td.lbl { text-align: left; white-space: nowrap; padding-left: 10px; background: #fcfbf8; }
+  .sched tr.shift td { background: #f1efe9; font-weight: 700; color: var(--pine); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; }
+  .cell { border-radius: 6px; padding: 3px 4px; font-weight: 550; font-size: 12.5px; }
+  .cell.open { background: var(--red-l); color: var(--red); font-weight: 700; cursor: pointer; border: 1px solid #e8b9bb; }
+  .cell.open.stale { background: var(--amber-l); color: var(--amber); border-color: #e2b350; }
+  .cell.dismissed { background: repeating-linear-gradient(45deg,#f1efe9,#f1efe9 5px,#e6e2d8 5px,#e6e2d8 10px); color: var(--muted); }
+  .cell.swapped { background: var(--ok-l); color: #14593a; } .cell small { display: block; font-weight: 500; opacity: .8; font-size: 10.5px; }
+  .past .cell { opacity: .55; }
+  select, input[type=date], input[type=text], textarea { font: inherit; padding: 7px 9px; border: 1px solid #cfc8b9; border-radius: 8px; background: #fff; width: 100%; }
+  /* modal */
+  .scrim { position: fixed; inset: 0; background: rgba(20,30,25,.45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; z-index: 10; overflow-y: auto; }
+  .modal { background: #fff; border-radius: 14px; width: 560px; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal h3 { margin: 0; padding: 18px 22px; border-bottom: 1px solid var(--line); font-size: 17px; }
+  .modal .mb { padding: 18px 22px; display: grid; gap: 14px; } .modal .mf { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+  label.f { display: grid; gap: 5px; font-weight: 600; font-size: 13px; } label.f span.h { font-weight: 400; color: var(--muted); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .checks { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 500; }
+  .checks label { display: flex; gap: 6px; align-items: center; font-weight: 500; }
+  .seg { display: flex; gap: 8px; } .seg label { display: flex; gap: 6px; align-items: center; font-weight: 500; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .preview { background: #f6f3ee; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .preview.warn { background: var(--amber-l); } .preview ul { margin: 6px 0 0; padding-left: 18px; }
+  #toasts { position: fixed; right: 20px; bottom: 20px; display: grid; gap: 8px; z-index: 20; }
+  .toast { background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 440px; }
+  .toast.err { background: var(--red); }
+  .log td:first-child { white-space: nowrap; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎅 Staffing Console</h1><div class="sub" id="hsub"></div></div>
+  <div class="sp"></div>
+  <span class="chip ai" id="aichip"></span>
+  <button class="cta" data-act="open-callout">+ Record call-out</button>
+  <button data-act="reset" id="resetbtn" title="Put every allocation back on its baseline position, clear sick flags, close open issues">Reset demo</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmt = d => { const [y, m, dd] = d.split("-").map(Number); const w = (new Date(y, m - 1, dd).getDay() + 6) % 7; return `${DOW[w]} ${MON[m - 1]} ${dd}`; };
+const wdOf = d => { const [y, m, dd] = d.split("-").map(Number); return (new Date(y, m - 1, dd).getDay() + 6) % 7; };
+const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : fmt(ts.slice(0, 10)); };
+
+let S = null, tab = "inbox", modal = null, dlg = null, openClosed = false;
+// in-app dialog (native browser dialogs are avoided): resolves to the typed text ("" if no input), or null if cancelled
+function ask(o) { return new Promise(res => { dlg = { ...o, res }; render(); setTimeout(() => $("#dlg-in")?.focus(), 0); }); }
+function dialogHtml(d) {
+  return `<div class="scrim"><div class="modal" style="width:460px"><h3>${esc(d.title)}</h3><div class="mb"><div>${d.text}</div>
+    ${d.input ? `<input type="text" id="dlg-in" placeholder="${esc(d.input)}">` : ""}</div>
+    <div class="mf"><button data-act="dlg-cancel">Cancel</button><button class="${d.danger ? "danger" : "primary"}" data-act="dlg-ok">${esc(d.ok || "OK")}</button></div></div></div>`;
+}
+
+const BRANCH = new URLSearchParams(location.search).get("branch");   // /?branch=name runs everything on that branch copy
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json", ...(BRANCH ? { "X-Branch": BRANCH } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const d = Array.isArray(j.detail) ? j.detail.map(x => x.msg).join("; ") : j.detail; const e = new Error(j.error || d || r.statusText); e.kind = j.kind; throw e; }
+  return j;
+}
+function toast(msg, err) { const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg; $("#toasts").append(t); setTimeout(() => t.remove(), err ? 7000 : 4200); }
+async function load() { S = await api("/api/snapshot"); render(); }
+async function act(fn, ok) {
+  try { const r = await fn(); if (ok) toast(typeof ok === "function" ? ok(r) : ok); }
+  catch (e) { toast(e.message, true); }
+  await load();
+}
+
+// ------------------------------------------------------------------ helpers
+const elfById = id => S.elves.find(e => e.id === id);
+const isActive = i => i.status === "open" || i.status === "no_eligible";
+const openIssues = () => S.issues.filter(isActive);
+const slotLabel = s => `${fmt(s.date)} · ${s.shift} · ${s.work_center}`;
+function usualPattern(e) {
+  const prim = new Set(), alt = new Set(), days = new Set();
+  e.availability.forEach(a => { days.add(a.weekday); (a.is_primary ? prim : alt).add(a.shift); });
+  const off = [0, 1, 2, 3, 4, 5, 6].filter(d => !days.has(d)).map(d => DOW[d]);
+  return `${[...prim].join("/") || "—"}${alt.size ? ` <span class="muted">(also ${[...alt].join("/")})</span>` : ""}${off.length ? ` <span class="muted">· off ${off.join(", ")}</span>` : ""}`;
+}
+function statusChip(i) {
+  const r = i.run;
+  if (i.status === "resolved") return `<span class="chip green">Resolved</span>`;
+  if (i.status === "left_uncovered") return `<span class="chip gray">Left uncovered</span>`;
+  if (i.status === "cancelled") return `<span class="chip gray">Closed</span>`;
+  if (i.status === "no_eligible") return `<span class="chip red">No eligible elf</span>`;
+  if (!r) return `<span class="chip gray">No options yet</span>`;
+  if (r.status === "stale") return `<span class="chip amber">Out of date</span>`;
+  if (r.status === "declined") return `<span class="chip gray">Options declined</span>`;
+  if (r.outcome === "none_qualified") return `<span class="chip red">No qualified elf</span>`;
+  return `<span class="chip blue">${r.suggestions.filter(s => s.status === "pending").length} option(s) ready</span>`;
+}
+
+// ------------------------------------------------------------------ inbox
+function proofHtml(checks) {
+  const groups = { skill: "Skill", availability: "Availability", shift_limit: "Daily shift limit" };
+  return Object.entries(groups).map(([k, label]) => {
+    const cs = checks.filter(c => c.rule === k), ok = cs.every(c => c.passed);
+    return `<div class="rule ${ok ? "ok" : "bad"}"><span class="ico">${ok ? "✓" : "✗"}</span><span class="rn">${label}</span>
+      <span class="det">${cs.map(c => `<span>${c.passed ? "" : "✗ "}${esc(c.detail)}</span>`).join("")}</span></div>`;
+  }).join("");
+}
+function optionHtml(i, s, idx) {
+  const f = s.features, dead = s.status !== "pending";
+  const cur = f.same_day.length ? `already working ${f.same_day.map(x => `${esc(x.shift)} @ ${esc(x.work_center)}`).join(", ")}` : "not scheduled that day";
+  const pending = i.run.status === "current" && s.status === "pending";
+  return `<div class="opt ${idx === 0 && !dead ? "top" : ""} ${s.status === "rejected" ? "rejected" : ""}">
+    <div class="opt-h"><span class="name">${esc(s.name)}</span>
+      ${idx === 0 && !dead ? `<span class="chip green">Recommended</span>` : `<span class="chip gray">Option ${idx + 1}</span>`}
+      ${f.shifts_today ? `<span class="chip amber" title="Legal under the daily limit, but this elf would work back-to-back or extra shifts">Double shift</span>` : ""}
+      ${s.status === "rejected" ? `<span class="chip gray">You declined</span>` : ""}
+      <span class="sp"></span><span class="muted" title="Deterministic score, kept for audit">score ${s.score}</span></div>
+    <p class="why">${esc(s.rationale)}</p>
+    <div class="move"><b>${esc(s.name)}</b><span class="muted">${cur}</span><span class="arrow">→</span>
+      <b>${esc(i.slot.shift)} @ ${esc(i.slot.work_center)}</b><span class="muted">on ${fmt(i.slot.date)}</span></div>
+    <div class="proof"><div class="ph">Proof the hard rules are met</div>${proofHtml(s.checks)}</div>
+    <details><summary>How this score was computed</summary>
+      <table><tr><th>Factor</th><th>Detail</th><th class="num">Points</th></tr>
+      ${s.factors.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.detail)}</td><td class="num">${x.points > 0 ? "+" : ""}${x.points}</td></tr>`).join("")}
+      <tr><td colspan="2"><b>Total</b></td><td class="num"><b>${s.score}</b></td></tr></table></details>
+    ${pending ? `<div class="acts"><button class="primary" data-act="approve" data-id="${s.id}" data-name="${esc(s.name)}">Approve ${esc(s.name)}</button>
+      <button data-act="reject" data-id="${s.id}">Not this one</button></div>` : ""}
+  </div>`;
+}
+function excludedHtml(i) {
+  const ex = i.run.excluded; if (!ex.length) return "";
+  return `<details class="excl"><summary>Why ${ex.length} other elves were ruled out</summary><ul>
+    ${ex.map(x => `<li><span class="nm">${esc(x.name)}</span> — ${x.failed.map(f => esc(f.detail)).join("; ")}</li>`).join("")}</ul></details>`;
+}
+function issueCard(i) {
+  const r = i.run, ab = i.absence;
+  const why = ab ? `${esc(i.original_elf.name)} is out ${ab.reason === "sick" ? "sick" : "on leave"}` : "";
+  let body = "";
+  if (!isActive(i)) {
+    body = `<div class="banner ${i.status === "resolved" ? "green" : "blue"}"><span class="sp">${esc(i.resolution || i.status)}</span>
+      ${i.status === "left_uncovered" ? `<button data-act="reopen" data-id="${i.id}">Reopen</button>` : ""}</div>`;
+  } else if (!r) {
+    body = `<div class="banner blue"><span class="sp">No suggestions have been generated yet.</span><button class="primary" data-act="regen" data-id="${i.id}">Generate options</button></div>`;
+  } else {
+    if (r.status === "stale") body += `<div class="banner amber"><span class="sp"><b>${esc(r.stale_reason)}</b><br>These suggestions can't be approved — refresh to re-check every rule against today's data.</span>
+      <button class="primary" data-act="regen" data-id="${i.id}">Refresh options</button></div>`;
+    if (r.status === "declined") body += `<div class="banner blue"><span class="sp">You declined every option. Generate again (declined elves stay excluded) or leave this position uncovered.</span>
+      <button class="primary" data-act="regen" data-id="${i.id}">Find other options</button></div>`;
+    if (r.note && S.meta.ai.enabled) body += `<div class="banner blue"><span class="sp">${esc(r.note)}</span></div>`;
+    if (r.outcome === "none_qualified") {
+      body += `<div class="banner red"><span class="sp"><b>No one can legally cover this position.</b> ${esc(r.summary)}</span></div>
+        <div class="muted" style="margin-bottom:6px">Santa needs to decide: change the schedule, adjust a limit, or leave it uncovered. Nothing has been guessed.</div>`;
+    } else {
+      body += `<p class="summary"><span class="chip ${r.ranker === "ai" ? "blue" : "gray"}">${r.ranker === "ai" ? "AI-ranked · " + esc(r.model) : "Rule-based ranking"}</span> ${esc(r.summary)}</p>
+        <div class="opts">${r.suggestions.map((s, k) => optionHtml(i, s, k)).join("")}</div>`;
+    }
+    body += excludedHtml(i);
+    body += `<div class="acts" style="margin-top:14px">
+      ${r.status === "current" && r.outcome === "none_qualified" ? `<button data-act="regen" data-id="${i.id}">Re-check now</button>` : ""}
+      <button class="danger" data-act="dismiss" data-id="${i.id}">Leave this position uncovered</button></div>`;
+  }
+  return `<div class="card ${r && r.status === "stale" && isActive(i) ? "stale" : ""} ${i.status === "no_eligible" && r && r.status === "current" ? "none" : ""}" id="issue-${i.id}">
+    <div class="card-h"><div><div class="t">${esc(slotLabel(i.slot))}</div>
+      <div class="s">Position ${i.slot.position_no} · needs ${esc(i.slot.required_skill)} L${i.slot.min_level}+ · ${why}</div></div>
+      <span class="sp"></span>${statusChip(i)}</div><div class="card-b">${body}</div></div>`;
+}
+function inbox() {
+  const open = openIssues(), closed = S.issues.filter(i => !isActive(i)).reverse();
+  const stale = open.filter(i => i.run && i.run.status === "stale").length;
+  let h = `<h2 style="margin-top:0">Needs your decision (${open.length})</h2>`;
+  const unranked = open.filter(i => !i.run && i.status === "open").length;
+  if (unranked > 1) h += `<div class="banner blue"><span class="sp"><b>${unranked} gaps have no options yet.</b> Eligibility is checked first; the AI only ranks the elves who pass.</span><button class="primary" data-act="regen-new">Generate options for all</button></div>`;
+  if (stale) h += `<div class="banner amber"><span class="sp"><b>${stale} gap(s) have out-of-date suggestions.</b> Something changed since they were generated, so approval is blocked until they're refreshed.</span><button data-act="regen-stale">Refresh all</button></div>`;
+  h += open.length ? open.map(issueCard).join("") :
+    `<div class="card"><div class="empty">Nothing waiting. 🎄<br>When an elf calls out, record it with <b>+ Record call-out</b> and each uncovered position will appear here with ranked options.</div></div>`;
+  if (closed.length) {
+    h += `<h2>Decided (${closed.length}) <button class="ghost" data-act="toggle-closed">${openClosed ? "hide" : "show"}</button></h2>`;
+    if (openClosed) h += closed.map(issueCard).join("");
+  }
+  return h;
+}
+
+// ------------------------------------------------------------------ schedule
+function schedule() {
+  const bySlot = {}; S.slots.forEach(s => bySlot[`${s.work_center_id}|${s.shift}|${s.position_no}|${s.date}`] = s);
+  const issueBySlot = {}; S.issues.forEach(i => issueBySlot[i.slot.id] = i);
+  const rows = [];
+  S.shifts.forEach(sh => {
+    rows.push(`<tr class="shift"><td colspan="${S.dates.length + 1}">${sh.name} <span style="opacity:.6;text-transform:none;font-weight:500">${sh.start}–${sh.end}</span></td></tr>`);
+    S.work_centers.forEach(wc => {
+      const positions = [...new Set(S.slots.filter(s => s.work_center_id === wc.id && s.shift === sh.name).map(s => s.position_no))].sort();
+      positions.forEach(p => {
+        rows.push(`<tr><td class="lbl">${esc(wc.name)}${positions.length > 1 ? " #" + p : ""}</td>` + S.dates.map(d => {
+          const s = bySlot[`${wc.id}|${sh.name}|${p}|${d}`], past = d < S.meta.today ? "past" : "";
+          if (!s) return `<td class="${past}"></td>`;
+          const iss = issueBySlot[s.id];
+          let c;
+          if (s.elf_id == null) {
+            c = iss && isActive(iss)
+              ? `<div class="cell open ${iss.run && iss.run.status === "stale" ? "stale" : ""}" data-act="goto" data-id="${iss.id}" title="Open the decision">OPEN<small>${esc(iss.original_elf.name)} out</small></div>`
+              : `<div class="cell dismissed">uncovered</div>`;
+          } else if (iss && iss.status === "resolved") {
+            c = `<div class="cell swapped">${esc(elfById(s.elf_id)?.name)}<small>for ${esc(iss.original_elf.name)}</small></div>`;
+          } else c = `<div class="cell">${esc(elfById(s.elf_id)?.name || "?")}</div>`;
+          return `<td class="${past}">${c}</td>`;
+        }).join("") + `</tr>`);
+      });
+    });
+  });
+  const total = S.slots.length, open = S.slots.filter(s => s.elf_id == null).length;
+  return `<div class="card"><div class="card-h"><div><div class="t">Week of ${fmt(S.dates[0])}</div>
+    <div class="s">${total - open} of ${total} positions staffed${open ? ` · <b style="color:var(--red)">${open} uncovered</b>` : ""}. Green = covered by a replacement you approved. Changes only happen when you approve.</div></div></div>
+    <div class="sched"><table><tr><th>Work center</th>${S.dates.map(d => `<th class="d ${d < S.meta.today ? "past" : ""}">${fmt(d)}${d === S.meta.today ? " · today" : ""}</th>`).join("")}</tr>${rows.join("")}</table></div></div>`;
+}
+
+// ------------------------------------------------------------------ workforce
+function workforce() {
+  return `<h2 style="margin-top:0">Work centers</h2><div class="card"><table>
+    <tr><th>Work center</th><th>Required skill</th><th>Min level</th><th>Positions per shift</th></tr>
+    ${S.work_centers.map(w => {
+      const per = {}; S.slots.filter(s => s.work_center_id === w.id && s.date === S.dates[0]).forEach(s => per[s.shift] = (per[s.shift] || 0) + 1);
+      return `<tr><td><b>${esc(w.name)}</b></td><td>${esc(w.required_skill)}</td><td>L${w.min_level}+</td><td>${S.shifts.filter(s => per[s.name]).map(s => `${s.name} ×${per[s.name]}`).join(" · ")}</td></tr>`;
+    }).join("")}</table></div>
+    <h2>Elves (${S.elves.length})</h2><div class="card"><table>
+    <tr><th>Elf</th><th>Home</th><th>Skills</th><th>Usual shifts</th><th>Max shifts / day</th><th>Absences</th><th></th></tr>
+    ${S.elves.map(e => `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.home || "—")}</td>
+      <td>${Object.entries(e.skills).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="pill">${esc(k)} <b>L${v}</b></span>`).join("")}</td>
+      <td>${usualPattern(e)}</td>
+      <td><select data-act="maxshifts" data-id="${e.id}" style="width:auto">
+        <option value="" ${e.max_shifts_per_day == null ? "selected" : ""}>Default (${S.meta.default_max})</option>
+        ${[1, 2, 3].map(n => `<option ${e.max_shifts_per_day === n ? "selected" : ""}>${n}</option>`).join("")}</select></td>
+      <td>${e.absences.map(a => `<div><span class="chip ${a.kind === "sick" ? "red" : "amber"}">${a.kind}</span> ${fmt(a.start_date)}${a.end_date !== a.start_date ? "–" + fmt(a.end_date) : ""}${a.shifts ? " (" + JSON.parse(a.shifts).join("/") + ")" : ""}
+        <button class="ghost" data-act="cancel-absence" data-id="${a.id}" style="padding:0 6px">cancel</button></div>`).join("") || `<span class="muted">—</span>`}</td>
+      <td><button data-act="open-callout" data-elf="${e.id}">Call out</button></td></tr>`).join("")}</table></div>`;
+}
+
+// ------------------------------------------------------------------ activity
+function activity() {
+  const line = a => {
+    const d = a.detail;
+    switch (a.action) {
+      case "sick_call_recorded": case "leave_call_recorded": return `<b>${esc(d.elf)}</b> ${a.action.startsWith("sick") ? "called in sick" : "booked leave"} ${fmt(d.start)}${d.end !== d.start ? "–" + fmt(d.end) : ""}${d.shifts ? " (" + d.shifts.join("/") + ")" : ""} → ${d.gaps_opened} gap(s) opened`;
+      case "recommendations_generated": return d.outcome === "none_qualified" ? `Issue #${d.issue_id}: <b>no qualified elf</b> found` : `Issue #${d.issue_id}: options ranked by ${d.ranker === "ai" ? "AI" : "rules"} → ${d.options.map(esc).join(", ")}`;
+      case "recommendations_marked_stale": return `Issue #${d.issue_id}: suggestions marked <b>out of date</b> (${d.changed.join(", ")} changed)`;
+      case "recommendation_approved": return `<b>Approved</b> ${esc(d.elf)} for ${esc(d.position)} (replacing ${esc(d.replaced)}; rank ${d.rank}; ${d.checks.filter(c => c.passed).length}/${d.checks.length} rule checks passed)`;
+      case "recommendation_rejected": return `Declined ${esc(d.elf)}${d.reason ? ` — “${esc(d.reason)}”` : ""}`;
+      case "issue_left_uncovered": return `Issue #${d.issue_id} left uncovered${d.reason ? ` — “${esc(d.reason)}”` : ""}`;
+      case "issue_reopened": return `Issue #${d.issue_id} reopened`;
+      case "absence_cancelled": return `Absence #${d.absence_id} cancelled (${d.restored} position(s) restored)`;
+      case "elf_updated": return `<b>${esc(d.elf)}</b> updated: ${Object.entries(d).filter(([k]) => k !== "elf").map(([k, v]) => `${k.replace(/_/g, " ")} → ${esc(JSON.stringify(v))}`).join(", ")}`;
+      default: return esc(a.action) + " " + esc(JSON.stringify(a.detail));
+    }
+  };
+  return `<div class="card"><table class="log"><tr><th>When</th><th>Who</th><th>What</th></tr>
+    ${S.audit.map(a => `<tr><td>${ago(a.ts)}</td><td>${esc(a.actor)}</td><td>${line(a)}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">No activity yet.</td></tr>`}</table></div>`;
+}
+
+// ------------------------------------------------------------------ call-out modal
+function calloutModal(m) {
+  const last = S.dates[S.dates.length - 1], today = S.meta.today;
+  return `<div class="scrim"><div class="modal"><h3>Record a call-out</h3><div class="mb">
+    <label class="f">Elf<select id="m-elf">${S.elves.map(e => `<option value="${e.id}" ${m.elf == e.id ? "selected" : ""}>${esc(e.name)} — ${esc(e.home || "")}</option>`).join("")}</select></label>
+    <div class="seg"><label><input type="radio" name="m-kind" value="sick" checked> Sick call</label><label><input type="radio" name="m-kind" value="leave"> Planned leave</label></div>
+    <div class="row2"><label class="f">From<input type="date" id="m-from" value="${m.from || today}" min="${today}" max="${last}"></label>
+      <label class="f">To <span class="h">(blank = same day)</span><input type="date" id="m-to" value="${m.to || ""}" min="${today}" max="${last}"></label></div>
+    <label class="f">Shifts affected <span class="h">leave all unticked for every shift</span></label>
+    <div class="checks" style="margin-top:-8px">${S.shifts.map(s => `<label><input type="checkbox" class="m-shift" value="${s.name}"> ${s.name}</label>`).join("")}</div>
+    <label class="f">Note <span class="h">(optional)</span><input type="text" id="m-note" placeholder="e.g. called at 06:10"></label>
+    <div class="preview" id="m-prev"></div></div>
+    <div class="mf"><button data-act="close-modal">Cancel</button><button class="primary" data-act="submit-callout">Record &amp; find replacements</button></div></div></div>`;
+}
+function calloutPreview() {
+  const elf = +$("#m-elf").value, from = $("#m-from").value, to = $("#m-to").value || from;
+  const sh = [...document.querySelectorAll(".m-shift:checked")].map(x => x.value);
+  const hit = S.slots.filter(s => s.elf_id === elf && s.date >= from && s.date <= to && (!sh.length || sh.includes(s.shift)));
+  const p = $("#m-prev"); if (!p) return;
+  p.className = "preview" + (hit.length ? " warn" : "");
+  p.innerHTML = hit.length ? `<b>${hit.length} position(s) will become uncovered</b> until you approve replacements:<ul>${hit.map(s => `<li>${esc(slotLabel(s))}</li>`).join("")}</ul>`
+    : `No scheduled shifts fall in this window, so nothing will need cover.`;
+}
+
+// ------------------------------------------------------------------ render & events
+function render() {
+  const n = openIssues().length;
+  $("#hsub").textContent = `Santa's Workshop · week of ${fmt(S.dates[0])} · today is ${fmt(S.meta.today)}`;
+  $("#aichip").textContent = S.meta.ai.enabled ? `✦ AI ranking on · ${S.meta.ai.model}` : "AI not configured";
+  $("#aichip").title = S.meta.ai.enabled ? "Claude ranks and explains rule-qualified elves" : "Set ANTHROPIC_API_KEY and restart to enable AI ranking. Without it, Generate options refuses and changes nothing. Rules always decide who is eligible.";
+  $("#hsub").textContent += BRANCH ? ` · BRANCH: ${BRANCH} (main database untouched)` : "";
+  $("#nav").innerHTML = [["inbox", "Review inbox", n], ["schedule", "Schedule"], ["workforce", "Workforce"], ["activity", "Activity"]]
+    .map(([k, l, b]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-id="${k}">${l}${b ? `<span class="badge">${b}</span>` : ""}</button>`).join("");
+  $("#main").innerHTML = { inbox, schedule, workforce, activity }[tab]();
+  $("#modal").innerHTML = dlg ? dialogHtml(dlg) : modal ? calloutModal(modal) : "";
+  if (modal && !dlg) calloutPreview();
+}
+
+document.addEventListener("change", e => {
+  if (e.target.matches("#m-elf,#m-from,#m-to,.m-shift")) calloutPreview();
+  if (e.target.dataset.act === "maxshifts") {
+    const v = e.target.value === "" ? null : +e.target.value;
+    act(() => api(`/api/elves/${e.target.dataset.id}`, "PATCH", { max_shifts_per_day: v }), "Shift limit updated — any affected suggestions are now marked out of date.");
+  }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
+  const id = b.dataset.id, a = b.dataset.act;
+  if (a === "dlg-ok" || a === "dlg-cancel") { const d = dlg, v = $("#dlg-in")?.value ?? ""; dlg = null; render(); d.res(a === "dlg-ok" ? v : null); return; }
+  if (a === "tab") { tab = id; render(); }
+  else if (a === "goto") { tab = "inbox"; render(); document.getElementById("issue-" + id)?.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (a === "toggle-closed") { openClosed = !openClosed; render(); }
+  else if (a === "open-callout") { modal = { elf: b.dataset.elf }; render(); }
+  else if (a === "close-modal") { modal = null; render(); }
+  else if (a === "submit-callout") {
+    const sh = [...document.querySelectorAll(".m-shift:checked")].map(x => x.value);
+    const body = { elf_id: +$("#m-elf").value, reason: document.querySelector("[name=m-kind]:checked").value, start_date: $("#m-from").value,
+      end_date: $("#m-to").value || null, shifts: sh.length ? sh : null, note: $("#m-note").value };
+    modal = null; tab = "inbox";
+    act(() => api("/api/absences", "POST", body), r => r.issue_ids.length ? `${r.issue_ids.length} gap(s) opened. No replacements picked yet: generate options for each.` : "Recorded. No scheduled shifts were affected.");
+  }
+  else if (a === "approve") { const i = S.issues.find(x => x.run && x.run.suggestions.some(q => q.id == id)); if (await ask({ title: `Approve ${b.dataset.name}?`, text: `${esc(b.dataset.name)} will be assigned to <b>${esc(slotLabel(i.slot))}</b> and the schedule updates immediately. The rules are re-checked against live data at this moment.`, ok: "Approve" }) !== null) act(() => api(`/api/recommendations/${id}/approve`, "POST"), r => `${r.elf} is now covering the position.`); }
+  else if (a === "reject") { const reason = await ask({ title: "Not this one", text: "Optionally say why. It's kept in the activity log, and this elf won't be suggested again for this gap.", input: "e.g. needed for training", ok: "Decline option" }); if (reason !== null) act(() => api(`/api/recommendations/${id}/reject`, "POST", { reason }), "Declined."); }
+  else if (a === "regen") act(() => api(`/api/issues/${id}/regenerate`, "POST"), "Done. Eligibility was re-checked against current data.");
+  else if (a === "regen-new") act(async () => { for (const i of openIssues().filter(i => !i.run && i.status === "open")) await api(`/api/issues/${i.id}/regenerate`, "POST"); }, "Options generated.");
+  else if (a === "regen-stale") act(async () => { for (const i of openIssues().filter(i => i.run && i.run.status === "stale")) await api(`/api/issues/${i.id}/regenerate`, "POST"); }, "All out-of-date options refreshed.");
+  else if (a === "dismiss") { const reason = await ask({ title: "Leave this position uncovered?", text: "No replacement will be assigned. You can reopen it later.", input: "Optional note", ok: "Leave uncovered", danger: true }); if (reason !== null) act(() => api(`/api/issues/${id}/dismiss`, "POST", { reason }), "Left uncovered."); }
+  else if (a === "reopen") act(() => api(`/api/issues/${id}/reopen`, "POST"), "Reopened.");
+  else if (a === "cancel-absence") { if (await ask({ title: "Cancel this absence?", text: "Positions still waiting for cover go back to the original elf. Positions you already re-staffed are left as approved.", ok: "Cancel absence" }) !== null) act(() => api(`/api/absences/${id}/cancel`, "POST"), r => `Restored ${r.restored} position(s).`); }
+  else if (a === "reset") { if (await ask({ title: "Reset the demo?", text: "Every allocation goes back to its baseline position, sick flags are cleared, and open issues and recommendations are closed.", ok: "Reset", danger: true }) !== null) act(() => api("/api/actions/ResetDemo", "POST", {}), r => `Reset: ${r.allocations_restored} allocations restored, ${r.issues_closed} issue(s) closed.`); }
+});
+load().catch(e => { document.body.innerHTML = `<pre style="padding:30px">Could not load: ${esc(e.message)}</pre>`; });
+</script>
+</body>
+</html>

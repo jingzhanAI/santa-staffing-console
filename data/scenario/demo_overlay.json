@@ -1,0 +1,17 @@
+{
+  "description": "Demo scenario applied on top of data/clean when the database is first seeded. Raw and clean datasets are NOT modified. Adds two elves and hands them four Saturday Dec 19 allocations, which leaves the four displaced elves unscheduled (a natural reserve pool).",
+  "elves": [
+    {"elf_id": 30, "elf_name": "Ivy Lindqvist", "home_work_center_id": 2, "home_work_center_name": "Paint Shop",
+     "skills": ["Painting:4", "Wrapping:3"], "primary_shift": "Evening", "alternate_shift": "Day",
+     "days_off": "Sun", "max_shifts_per_day": null, "is_active": 1},
+    {"elf_id": 31, "elf_name": "Sprig Calloway", "home_work_center_id": 5, "home_work_center_name": "Reindeer Stables",
+     "skills": ["Reindeer Care:5", "Sleigh Mechanics:2"], "primary_shift": "Night", "alternate_shift": "Evening",
+     "days_off": "Mon", "max_shifts_per_day": null, "is_active": 1}
+  ],
+  "allocation_elf_changes": [
+    {"allocation_id": 99,  "elf_id": 30, "note": "Paint Shop Evening, Sat Dec 19 (was Snickers)"},
+    {"allocation_id": 94,  "elf_id": 30, "note": "Gift Wrapping Day, Sat Dec 19 (was Ginger)"},
+    {"allocation_id": 102, "elf_id": 31, "note": "Reindeer Stables Evening, Sat Dec 19 (was Clove)"},
+    {"allocation_id": 107, "elf_id": 31, "note": "Reindeer Stables Night, Sat Dec 19 (was Gumdrop)"}
+  ]
+}

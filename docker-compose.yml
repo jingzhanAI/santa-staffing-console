@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: santa-staffing-console:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/santa.sqlite
+    volumes:
+      - santa-data:/data        # the SQLite database survives restarts; `docker compose down -v` wipes it
+    restart: unless-stopped
+
+volumes:
+  santa-data:
