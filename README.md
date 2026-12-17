@@ -1,3 +1,7 @@
+
+
+
+
 # Santa's Staffing Console
 
 A small staffing app for Santa's workshop: a **schedule view** plus a **review inbox** with ranked, explained
@@ -9,7 +13,7 @@ FastAPI backend (Python 3.12), SQLite, static UI served from the same container.
 
 ## Demo
 
-**Video walkthrough (about 100 s):** [docs/demo/Santa-Staffing-Console-Demo.mp4](docs/demo/Santa-Staffing-Console-Demo.mp4)
+ https://github.com/user-attachments/assets/53ec8e63-7578-48b5-b0af-15ccae209638 
 
 The app has four tabs (Review inbox, Schedule, Workforce, Activity) and a **Record call-out** button.
 
