@@ -159,7 +159,8 @@ async function act(fn, ok) {
 const elfById = id => S.elves.find(e => e.id === id);
 const isActive = i => i.status === "open" || i.status === "no_eligible";
 const openIssues = () => S.issues.filter(isActive);
-const slotLabel = s => `${fmt(s.date)} · ${s.shift} · ${s.work_center}`;
+const wcName = s => s.work_center || (S.work_centers.find(w => w.id === s.work_center_id) || {}).name || "?";
+const slotLabel = s => `${fmt(s.date)} · ${s.shift} · ${wcName(s)}`;
 function usualPattern(e) {
   const prim = new Set(), alt = new Set(), days = new Set();
   e.availability.forEach(a => { days.add(a.weekday); (a.is_primary ? prim : alt).add(a.shift); });

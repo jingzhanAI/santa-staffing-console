@@ -7,6 +7,52 @@ qualifies, the app says so instead of guessing. If anything changes before appro
 
 FastAPI backend (Python 3.12), SQLite, static UI served from the same container. No ontology layer.
 
+## Demo
+
+The app has four tabs (Review inbox, Schedule, Workforce, Activity) and a **Record call-out** button.
+
+**1. Review inbox**: each gap shows up to three ranked *alternatives* (Santa picks one), a plain-English reason, and proof that every
+hard rule passes. A gap nobody can cover is flagged instead of guessed.
+
+![Review inbox](docs/img/01-review-inbox.png)
+
+| Options with proof of the rules | Nobody eligible: the model is never called |
+|---|---|
+| ![Options with proof](docs/img/03-options-with-proof.png) | ![No eligible elf](docs/img/02-no-eligible.png) |
+
+**2. Explainability**: open *How this score was computed* and *Why 29 other elves were ruled out* to see the evidence behind every decision.
+
+![Score breakdown and ruled-out elves](docs/img/06-ruled-out-and-score.png)
+
+**3. Record a call-out**: pick the elf, the dates and shifts; the dialog previews which positions will become uncovered.
+Nothing is replaced until Santa approves.
+
+![Record a call-out](docs/img/07-record-callout.png)
+
+**4. Approve**: re-checks the rules against live data, then updates the schedule in one edit. Green = covered by an approved replacement, red = still open.
+
+| Approve dialog | Schedule after approving |
+|---|---|
+| ![Approve dialog](docs/img/04-approve-dialog.png) | ![Schedule](docs/img/05-schedule.png) |
+
+**5. Never approve something stale**: if anything changes after options were generated (here, another elf called in sick the same day),
+the old options are marked *Out of date* and can't be approved until refreshed.
+
+![Out-of-date options](docs/img/08-out-of-date.png)
+
+**6. Workforce, Activity, Branches**: skills, usual shifts, per-elf shift limits and absences; a full audit trail of every action;
+and throwaway database branches (`/?branch=name`) for trying actions without touching the main data.
+
+| Workforce | Activity log |
+|---|---|
+| ![Workforce](docs/img/09-workforce.png) | ![Activity](docs/img/10-activity.png) |
+
+![Branch banner](docs/img/11-branch.png)
+
+> These screenshots were captured in a sandbox without an Anthropic API key, so the "AI ranking" text came from the app's
+> file-based model adapter (`AI_PROVIDER=manual`), not a live API call. To re-take the main ones with a real key:
+> run the app, click **Generate options**, then `python scripts/take_screenshots.py`.
+
 ## Run with Docker
 ```bash
 cp .env.example .env        # optional: add ANTHROPIC_API_KEY for AI ranking
