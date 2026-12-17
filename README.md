@@ -9,6 +9,8 @@ FastAPI backend (Python 3.12), SQLite, static UI served from the same container.
 
 ## Demo
 
+**Video walkthrough (about 100 s):** [docs/demo/Santa-Staffing-Console-Demo.mp4](docs/demo/Santa-Staffing-Console-Demo.mp4)
+
 The app has four tabs (Review inbox, Schedule, Workforce, Activity) and a **Record call-out** button.
 
 **1. Review inbox**: each gap shows up to three ranked *alternatives* (Santa picks one), a plain-English reason, and proof that every
